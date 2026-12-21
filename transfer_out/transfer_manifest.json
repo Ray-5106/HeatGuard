@@ -1,0 +1,35 @@
+{
+  "source": "wesad_v2_causal_sequences_len6.npz",
+  "target": "zenodo_v2_causal_sequences_len6.npz",
+  "rows": [
+    "A0_GRU",
+    "A1_KANGRU",
+    "A2_FlatMLP",
+    "B1_globalonly",
+    "B2_personalonly",
+    "B3_dual_fixedgate",
+    "B4_dual_gated",
+    "B5_dual_update",
+    "B6_full"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "epochs": 60,
+  "target_norm": "self",
+  "device": "cuda",
+  "src_shape": [
+    2605,
+    6,
+    25
+  ],
+  "tgt_shape": [
+    9295,
+    6,
+    25
+  ]
+}

@@ -1,0 +1,51 @@
+folds (864, 17) preds (264564, 7)
+
+*** VALIDATION GATE: max|engine cov_acc80 - recomputed| = 1.110e-16 ***
+
+===== 1. COVERAGE SWEEP: B6_full vs A1_KANGRU control =====
+ coverage       B6       A1     delta          p
+      50%   0.9780   0.9568   +0.0212     0.0006 ***
+      60%   0.9643   0.9394   +0.0249     0.0002 ***
+      70%   0.9437   0.9205   +0.0231     0.0026 **
+      80%   0.9200   0.9000   +0.0200     0.0355 *
+      90%   0.8925   0.8749   +0.0176     0.0567 ns
+     100%   0.8511   0.8455   +0.0056     0.9042 ns
+
+===== 2. AURC-style: mean over coverages 50-100 =====
+n=96 delta=+0.0187 p=0.0103
+
+===== 3. MULTIPLICITY: all 8 models vs control on cov_acc80 =====
+             model     delta     raw p      Holm    BH-FDR
+           B6_full   +0.0200    0.0351    0.2810    0.2810
+    B5_dual_update   +0.0056    0.5452    1.0000    0.8710
+   B2_personalonly   +0.0002    0.5775    1.0000    0.8710
+        A2_FlatMLP   -0.0059    0.6881    1.0000    0.8710
+     B1_globalonly   -0.0041    0.7030    1.0000    0.8710
+ B3_dual_fixedgate   -0.0002    0.7596    1.0000    0.8710
+            A0_GRU   +0.0029    0.8227    1.0000    0.8710
+     B4_dual_gated   +0.0002    0.8710    1.0000    0.8710
+
+===== 4. IS THE COMPLETE MEMORY REQUIRED? B6 vs each ablation (direct) =====
+  B6 - B5_dual_update       delta=+0.0143  p=0.1153  ns
+  B6 - B4_dual_gated        delta=+0.0197  p=0.0102  SIG
+  B6 - B3_dual_fixedgate    delta=+0.0202  p=0.0256  SIG
+  B6 - B2_personalonly      delta=+0.0197  p=0.0360  SIG
+  B6 - B1_globalonly        delta=+0.0240  p=0.0032  SIG
+
+===== 5. PER-SUBJECT ROBUSTNESS (B6 - A1, cov_acc80) =====
+  folds where B6 > A1 : 51/96   tie 15   worse 30
+  subjects with mean delta > 0 : 14/24
+  largest single-subject gain +0.0990 (S13), worst -0.0432 (f06)
+  delta if top-2 subjects dropped: +0.0136 (full +0.0200)
+
+===== 6. SENSOR DROPOUT — is there a SECOND axis of significance? =====
+  pr_drop_PPG_HRV  B6 +0.0059 | A1 +0.0070 | delta -0.0011 p=0.6321 ns
+  pr_drop_EDA      B6 +0.0304 | A1 +0.0332 | delta -0.0028 p=0.5761 ns
+  pr_drop_TEMP     B6 -0.0011 | A1 -0.0008 | delta -0.0003 p=0.0804 ns
+  pr_drop_MOVE     B6 +0.0120 | A1 +0.0115 | delta +0.0004 p=0.4428 ns
+
+===== 7. FREE DEEP-ENSEMBLE PROBE (avg probs across 4 seeds) =====
+  row counts aligned across seeds: True
+  4-seed ENSEMBLE cov80 : A1 0.9188  B6 0.9336  delta +0.0148  p=0.1842
+  single-model  cov80  : A1 0.9000  B6 0.9200
+  >>> ensembled A1 (0.9188) vs single B6 (0.9200)

@@ -1,0 +1,109 @@
+% StrainSentry / CPDM-HopKAN — reference library
+% VERIFIED 2026-07-15 (PubMed + web). Entries marked "VERIFIED" had authors/venue/DOI confirmed.
+% Two items still need a manual author check before submission (flagged inline).
+
+% ---------- Method (ML) ----------
+@article{liu2024kan,
+  title={KAN: Kolmogorov-Arnold Networks},
+  author={Liu, Ziming and Wang, Yixuan and Vaidya, Sachin and Ruehle, Fabian and Halverson, James and Solja{\v{c}}i{\'c}, Marin and Hou, Thomas Y. and Tegmark, Max},
+  journal={arXiv preprint arXiv:2404.19756}, year={2024},
+  note={Also published at ICLR 2025}, url={https://arxiv.org/abs/2404.19756}}
+  % VERIFIED
+
+@inproceedings{ramsauer2021hopfield,
+  title={Hopfield Networks is All You Need},
+  author={Ramsauer, Hubert and Sch{\"a}fl, Bernhard and Lehner, Johannes and Seidl, Philipp and Widrich, Michael and Adler, Thomas and Gruber, Lukas and Holzleitner, Markus and Pavlovi{\'c}, Milena and Sandve, Geir Kjetil and others},
+  booktitle={International Conference on Learning Representations (ICLR)}, year={2021},
+  note={arXiv:2008.02217}, url={https://arxiv.org/abs/2008.02217}}
+  % VERIFIED
+
+@inproceedings{gong2019memae,
+  title={Memorizing Normality to Detect Anomaly: Memory-Augmented Deep Autoencoder for Unsupervised Anomaly Detection},
+  author={Gong, Dong and Liu, Lingqiao and Le, Vuong and Saha, Budhaditya and Mansour, Moussa Reda and Venkatesh, Svetha and van den Hengel, Anton},
+  booktitle={IEEE/CVF International Conference on Computer Vision (ICCV)}, year={2019},
+  note={arXiv:1904.02639}, url={https://arxiv.org/abs/1904.02639}}
+  % VERIFIED
+
+@article{kanad2024,
+  title={KAN-AD: Time Series Anomaly Detection with Kolmogorov-Arnold Networks},
+  author={Zhou, Quan and Pei, Changhua and Sun, Fei and Han, Jing and Gao, Zhengwei and Pei, Dan and Zhang, Haiming and Xie, Gaogang and Li, Jianhui},
+  journal={arXiv preprint arXiv:2411.00278}, year={2024},
+  note={Truncated-Fourier KAN for TSAD; no associative memory}, url={https://arxiv.org/abs/2411.00278}}
+  % VERIFIED (authors confirmed via web)
+
+@inproceedings{moriai2025reclag,
+  title={Rectified Lagrangian for Out-of-Distribution Detection in Modern Hopfield Networks},
+  author={Moriai, Ryo and Inoue, Nakamasa and Tanaka, Masayuki and Kawakami, Rei and Ikehata, Satoshi and Sato, Ikuro},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)}, year={2025},
+  note={arXiv:2502.14003; single global memory}, url={https://arxiv.org/abs/2502.14003}}
+  % VERIFIED (AAAI 2025)
+
+@inproceedings{guo2017calibration,
+  title={On Calibration of Modern Neural Networks},
+  author={Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
+  booktitle={International Conference on Machine Learning (ICML)}, year={2017},
+  note={arXiv:1706.04599}, url={https://arxiv.org/abs/1706.04599}}
+  % VERIFIED
+
+% ---------- Wearable heat-strain / EHS (differentiate the application) ----------
+@article{yaldiz2023ehs,
+  title={Early Prediction of Impending Exertional Heat Stroke With Wearable Multimodal Sensing and Anomaly Detection},
+  author={Yaldiz, Cem O. and Buller, Mark J. and Richardson, Kristine L. and An, Sungtae and Lin, David J. and Satish, Aprameya and Driver, Kyla and Atkinson, Emma and Mesite, Timothy and King, Christopher and Bursey, Max and Galer, Meghan and Millard-Stafford, Mindy and Sawka, Michael N. and Medda, Alessio and Inan, Omer T.},
+  journal={IEEE Journal of Biomedical and Health Informatics}, volume={27}, number={12}, pages={5803--5814}, year={2023},
+  doi={10.1109/JBHI.2023.3323014},
+  note={ANCHOR PAPER to beat on method. HR+accel -> compressed rep -> anomaly detection; EHS 33-69 min ahead; N=2102, 3 EHS cases}}
+  % VERIFIED via PubMed (PMID 37812534). NB: it is IEEE JBHI, NOT J Appl Physiol (earlier draft error).
+
+@article{buller2022gait,
+  title={Gait instability and estimated core temperature predict exertional heat stroke},
+  author={Buller, Mark and Fellin, Rebecca and Bursey, Max and Galer, Meghan and Atkinson, Emma and Beidleman, Beth A. and Marcello, Michael J. and Driver, Kyla and Mesite, Timothy and Seay, Joseph and Weed, Lara and Telfer, Brian and King, Christopher and Frazee, Royce and Moore, Charles and Williamson, James R.},
+  journal={British Journal of Sports Medicine}, volume={56}, number={8}, pages={446--451}, year={2022},
+  doi={10.1136/bjsports-2021-104081}}
+  % VERIFIED via PubMed (PMID 35022161)
+
+@article{buller2008classifier,
+  title={A real-time heat strain risk classifier using heart rate and skin temperature},
+  author={Buller, Mark J. and Latzka, William A. and Yokota, Miyo and Tharion, William J. and Moran, Daniel S.},
+  journal={Physiological Measurement}, volume={29}, number={12}, pages={N79--N85}, year={2008},
+  doi={10.1088/0967-3334/29/12/N01}}
+  % VERIFIED via PubMed (PMID 18946156)
+
+@article{moran1998psi,
+  title={A physiological strain index to evaluate heat stress},
+  author={Moran, Daniel S. and Shitzer, Avraham and Pandolf, Kent B.},
+  journal={American Journal of Physiology-Regulatory, Integrative and Comparative Physiology},
+  volume={275}, number={1}, pages={R129--R134}, year={1998},
+  doi={10.1152/ajpregu.1998.275.1.R129}}
+  % VERIFIED
+
+@article{heatguard_mdpi2026,
+  title={Development of a Wearable Heatstroke Warning System (HeatGuard): Design, Validation and Controlled-Environment Testing Among Triathletes},
+  author={{AUTHORS -- verify on MDPI page before submission}},
+  journal={Sensors}, volume={26}, number={8}, pages={2556}, year={2026},
+  doi={10.3390/s26082556},
+  note={NAME COLLISION with old project name -> renamed to StrainSentry. Cite + differentiate: they are a design/validation system paper with ESP32+MAX30101+MAX30205+SHT31+GSR hardware; we contribute the CPDM-HopKAN learning mechanism}}
+  % VERIFIED EXISTS (Sensors 26(8):2556, 2026); authors not yet captured
+
+% ---------- Datasets & tools ----------
+@inproceedings{schmidt2018wesad,
+  title={Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection},
+  author={Schmidt, Philip and Reiss, Attila and Duerichen, Robert and Marberger, Claus and Van Laerhoven, Kristof},
+  booktitle={Proc. 20th ACM International Conference on Multimodal Interaction (ICMI)}, pages={400--408}, year={2018},
+  doi={10.1145/3242969.3242985}}
+  % VERIFIED
+
+@article{gil2025wearabledataset,
+  title={Wearable Physiological Signals under Acute Stress and Exercise Conditions},
+  author={{AUTHORS -- verify on Scientific Data page}},
+  journal={Scientific Data}, year={2025}, doi={10.1038/s41597-025-04845-9},
+  note={The dataset descriptor for our transfer set. Empatica E4; STRESS (n=36) / AEROBIC (n=30) / ANAEROBIC (n=31). Mirror: Zenodo 13993658 / PhysioNet wearable-device-dataset},
+  url={https://zenodo.org/records/13993658}}
+  % VERIFIED EXISTS (Scientific Data 2025); cite THIS, not the raw Zenodo record
+
+@article{makowski2021neurokit2,
+  title={NeuroKit2: A Python Toolbox for Neurophysiological Signal Processing},
+  author={Makowski, Dominique and Pham, Tam and Lau, Zen J. and Brammer, Jan C. and Lespinasse, Fran{\c{c}}ois and Pham, Hung and Sch{\"o}lzel, Christopher and Chen, S. H. Annabel},
+  journal={Behavior Research Methods}, volume={53}, pages={1689--1706}, year={2021},
+  doi={10.3758/s13428-020-01516-y},
+  note={used for PPG/HRV + EDA feature extraction}}
+  % VERIFIED

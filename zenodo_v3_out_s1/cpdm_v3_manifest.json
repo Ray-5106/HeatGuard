@@ -1,0 +1,44 @@
+{
+  "rows": [
+    "A0_GRU",
+    "A1_KANGRU",
+    "A2_FlatMLP",
+    "B1_globalonly",
+    "B2_personalonly",
+    "B3_dual_fixedgate",
+    "B4_dual_gated",
+    "B5_dual_update",
+    "B6_full"
+  ],
+  "seeds": [
+    1
+  ],
+  "epochs": 60,
+  "device": "cuda",
+  "X_shape": [
+    9295,
+    6,
+    25
+  ],
+  "onboard": 30,
+  "embargo": 5,
+  "feature_groups": {
+    "PPG_HRV": [
+      0,
+      10
+    ],
+    "EDA": [
+      10,
+      17
+    ],
+    "TEMP": [
+      17,
+      21
+    ],
+    "MOVE": [
+      21,
+      25
+    ]
+  },
+  "elapsed_sec": 4302.7
+}

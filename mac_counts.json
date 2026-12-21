@@ -1,0 +1,11 @@
+{
+  "A0_GRU": 127744,
+  "A1_KANGRU": 160000,
+  "A2_FlatMLP": 19904,
+  "B1_globalonly": 164224,
+  "B2_personalonly": 162176,
+  "B3_dual_fixedgate": 166400,
+  "B4_dual_gated": 167472,
+  "B5_dual_update": 167472,
+  "B6_full": 168576
+}

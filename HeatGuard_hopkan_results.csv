@@ -1,0 +1,4 @@
+model,PR_AUC,ROC_AUC,alarm_s,lead_min
+HopKAN,0.505,0.976,2330,18.2
+IsolationForest,0.085,0.701,2310,18.5
+OneClassSVM,0.148,0.838,1880,25.6

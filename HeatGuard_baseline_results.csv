@@ -1,0 +1,3 @@
+model,PR_AUC,ROC_AUC,alarm_s,lead_min
+IsolationForest,0.085,0.701,2310,18.5
+OneClassSVM,0.148,0.838,1880,25.6

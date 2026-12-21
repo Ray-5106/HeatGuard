@@ -1,0 +1,38 @@
+{
+  "A0_GRU": {
+    "params": 27009,
+    "buffers": 0
+  },
+  "A1_KANGRU": {
+    "params": 32321,
+    "buffers": 12
+  },
+  "A2_FlatMLP": {
+    "params": 20129,
+    "buffers": 0
+  },
+  "B1_globalonly": {
+    "params": 34497,
+    "buffers": 12
+  },
+  "B2_personalonly": {
+    "params": 32449,
+    "buffers": 1036
+  },
+  "B3_dual_fixedgate": {
+    "params": 34625,
+    "buffers": 1036
+  },
+  "B4_dual_gated": {
+    "params": 35714,
+    "buffers": 1036
+  },
+  "B5_dual_update": {
+    "params": 35714,
+    "buffers": 1036
+  },
+  "B6_full": {
+    "params": 36835,
+    "buffers": 1036
+  }
+}

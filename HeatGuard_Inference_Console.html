@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatGuard Inference Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ECEFF1; --panel:#FFFFFF; --panel2:#F6F8F9; --line:#DDE3E7; --line2:#C5CFD5;
+  --text:#15212A; --muted:#5B6873; --faint:#96A1A9;
+  --sig:#2166AC; --heat:#DF6428; --ok:#17926A; --warn:#C98F0C; --bad:#D23F2E;
+  --mon:#0C1115; --monline:#1C262D;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --num:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--text);font-family:var(--body);font-size:14px;line-height:1.5;padding-inline:clamp(16px,2vw,28px);padding-block:16px 28px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600}
+button{font:inherit}
+.app{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:268px minmax(0,1fr);gap:18px}
+/* top bar */
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:4px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-size:19px;letter-spacing:-.01em}
+.logo small{color:var(--muted);font-size:13px;border-left:1px solid var(--line2);padding-left:10px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+/* sidebar */
+aside{display:flex;flex-direction:column;gap:14px}
+.side-h{font-size:12px;font-weight:600;color:var(--muted);padding-inline:4px}
+.people{display:flex;flex-direction:column;gap:6px}
+.case{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:10px;cursor:pointer;color:var(--text)}
+.case:hover{background:var(--panel2)}
+.case[aria-pressed="true"]{background:var(--panel);border-color:var(--line);box-shadow:0 1px 2px rgba(21,33,42,.06)}
+.case:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;color:#fff}
+.case .nm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+.case .ds{color:var(--muted);font-size:12.5px;line-height:1.35}
+.exp{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:500;font-size:13.5px}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.primary:hover{background:#26343F}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.keys{font-size:12px;color:var(--faint);line-height:1.6}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--muted);background:var(--panel)}
+/* main */
+main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.whohead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.whohead h1{font-size:26px;letter-spacing:-.015em}
+.whohead p{margin:2px 0 0;color:var(--muted)}
+.clock{font-size:13px;color:var(--muted);text-align:right}
+.clock b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+/* custom */
+.custom{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.custom[hidden]{display:none}
+.custom label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+.custom input[type=number]{width:92px;border:1px solid var(--line2);border-radius:7px;padding:7px 9px;font-family:var(--mono);font-size:14px;color:var(--text);background:var(--panel2)}
+.custom .chk{flex-direction:row;align-items:center;gap:7px;padding-bottom:9px;color:var(--text)}
+.custom p{margin:0;flex-basis:100%;font-size:12.5px;color:var(--muted)}
+/* monitor */
+.monitor{background:var(--mon);border-radius:14px;padding:6px 18px;color:#DDE6EA;box-shadow:inset 0 0 0 1px #000,0 10px 24px -14px rgba(10,20,30,.5)}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;padding-block:10px;border-top:1px solid var(--monline)}
+.lane:first-child{border-top:0}
+.lane canvas{width:100%;height:62px;display:block}
+.rd{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.rd .n{font-family:var(--num);font-size:14px;font-weight:500;letter-spacing:.02em;display:flex;justify-content:space-between;width:100%}
+.rd .v{font-family:var(--num);font-weight:500;font-size:46px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:2px}
+.rd .u{font-family:var(--num);font-size:14px;opacity:.75;margin-top:2px}
+.nocontact{color:#F2C94C!important;opacity:1!important}
+.monfoot{display:flex;gap:22px;flex-wrap:wrap;font-family:var(--num);font-size:15px;color:#8FA2AC;padding:8px 0 10px;border-top:1px solid var(--monline)}
+.monfoot b{color:#DDE6EA;font-weight:500}
+/* cards */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{font-size:15px}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card .hd span{font-size:12.5px;color:var(--muted)}
+.verdict{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+#ring{width:150px;height:150px}
+.dec{font-size:30px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.decsub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.hap{display:flex;gap:6px;align-items:center;height:16px;margin-top:10px}
+.hap i{display:block;height:8px;border-radius:4px}
+.hap.play i{animation:buzz .8s ease-in-out 2}
+@keyframes buzz{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.meter{display:flex;flex-direction:column;gap:6px}
+.meter .r{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.meter .r b{color:var(--text);font-variant-numeric:tabular-nums}
+.cbar{height:8px;background:var(--line);border-radius:4px;position:relative}
+.cbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .5s,background .5s}
+.cbar>em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--text);border-radius:1px}
+.why{display:flex;flex-direction:column;gap:9px}
+.why .it{display:grid;grid-template-columns:128px 1fr 48px;gap:10px;align-items:center;font-size:13px}
+.why .it span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.why .trk{height:10px;position:relative}
+.why .trk i{position:absolute;top:0;bottom:0;border-radius:3px;transition:all .5s}
+.why .trk::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--line2)}
+.why .ax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);padding-left:138px;padding-right:58px}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:1.25fr .9fr .75fr 1.5fr .8fr;gap:0;align-items:stretch}
+.stage{padding:4px 14px;display:flex;flex-direction:column;gap:8px;border-left:1px solid var(--line);position:relative;transition:background .25s}
+.stage:first-child{border-left:0;padding-left:0}
+.stage:last-child{padding-right:0}
+.stage.hot{background:linear-gradient(180deg,rgba(33,102,172,.07),rgba(33,102,172,0))}
+.stage .st{font-weight:600;font-size:13.5px}
+.stage .st small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.stage .eq{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:auto}
+#heat{width:100%;height:66px;display:block}
+#kan{width:100%;height:70px;display:block}
+.gru{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.gru div{height:24px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);font-size:10.5px;color:var(--faint);display:grid;place-items:center;transition:background .2s,color .2s}
+.gru div.on{background:var(--sig);color:#fff;border-color:var(--sig)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mem{display:grid;gap:2px}
+.mem.g{grid-template-columns:repeat(16,1fr)}
+.mem.p{grid-template-columns:repeat(10,1fr)}
+.mem span{aspect-ratio:1;border-radius:2px;background:var(--line);transition:background .35s}
+.mm{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);gap:4px;flex-wrap:wrap}
+.mm b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.gate{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:4px;transition:width .5s}
+.big{font-size:22px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+/* timeline */
+#tlsvg{width:100%;height:160px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.note{color:var(--muted);font-size:12.5px;max-width:95ch;margin:0}
+@media (max-width:1180px){.pipe{grid-template-columns:1fr 1fr;row-gap:16px}.stage{border-left:0;padding-left:0}.stage.mem4{grid-column:1/-1}}
+@media (max-width:900px){.app{grid-template-columns:1fr}.people{display:grid;grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}}
+@media (max-width:560px){.people{grid-template-columns:1fr}.lane{grid-template-columns:1fr 104px}.rd .v{font-size:34px}.verdict{grid-template-columns:1fr;justify-items:center;text-align:center}.pipe{grid-template-columns:1fr}.why .it{grid-template-columns:100px 1fr 44px}.why .ax{padding-left:110px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="9" y="1" width="12" height="28" rx="5" fill="#15212A"/><rect x="6" y="8" width="18" height="14" rx="4" fill="#DF6428"/><path d="M9 15h3l1.5-3 2 6 1.5-3h4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>HeatGuard</b><small>Strain early-warning · review demo</small>
+    </div>
+    <div class="status"><i></i>Model running on this laptop · <span id="srcChip">Test case replay</span></div>
+  </div>
+
+  <aside>
+    <div class="side-h">Wearers</div>
+    <div class="people" role="group" aria-label="Choose wearer">
+      <button class="case" id="case-A" data-case="A" aria-pressed="true"><span class="av" style="background:#17926A">PS</span><span><span class="nm">Priya S.</span><span class="ds">Seated in class, 30 °C. Test case A.</span></span></button>
+      <button class="case" id="case-B" data-case="B" aria-pressed="false"><span class="av" style="background:#DF6428">KR</span><span><span class="nm">Karthik R.</span><span class="ds">Site labour at noon, air rising to 39 °C. Test case B.</span></span></button>
+      <button class="case" id="case-C" data-case="C" aria-pressed="false"><span class="av" style="background:#C98F0C">DM</span><span><span class="nm">Divya M.</span><span class="ds">Brisk walk, strap works loose at 1:10. Test case C.</span></span></button>
+      <button class="case" id="case-M" data-case="M" aria-pressed="false"><span class="av" style="background:#2166AC">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M5 9h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span><span><span class="nm">Band on the desk</span><span class="ds">Type the values from the OLED.</span></span></button>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="playBtn">▶ Run session</button>
+      <div class="btnrow"><button class="btn" id="stepBtn">Step</button><button class="btn" id="resetBtn">Reset</button></div>
+      <button class="btn" id="soundBtn" aria-pressed="false">Buzz sound off</button>
+      <div class="keys"><kbd>1</kbd>–<kbd>4</kbd> wearer · <kbd>Space</kbd> run · <kbd>R</kbd> reset</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="whohead">
+      <div><h1 id="whoName">Priya S.</h1><p id="whoDesc">Seated in class, 30 °C air. Resting baseline recorded at onboarding.</p></div>
+      <div class="clock">Window <b id="winNo">0</b> of 12 · <b id="tClock">0:00</b> of 2:00<br>Personal memory: <b id="pmState">empty</b></div>
+    </div>
+
+    <div class="custom" id="customBox" hidden>
+      <label for="inHr">Heart rate, bpm<input type="number" id="inHr" value="82" step="1"></label>
+      <label for="inSpo2">SpO₂, %<input type="number" id="inSpo2" value="98" step="1"></label>
+      <label for="inSkin">Skin temp, °C<input type="number" id="inSkin" value="33.6" step="0.1"></label>
+      <label for="inAmb">Air temp, °C<input type="number" id="inAmb" value="31" step="0.1"></label>
+      <label for="inEda">EDA, µS<input type="number" id="inEda" value="2.4" step="0.1"></label>
+      <label for="inAcc">Motion, g<input type="number" id="inAcc" value="0.05" step="0.01"></label>
+      <label class="chk" for="inContact"><input type="checkbox" id="inContact" checked> EDA electrode on skin</label>
+      <button class="btn primary" id="scoreBtn">Score readings</button>
+      <p>HRV is estimated from heart rate for hand-typed values. The personal memory uses a default resting baseline (HR 72, skin 33.2 °C, EDA 2.0 µS).</p>
+    </div>
+
+    <div class="monitor">
+      <div class="lane"><canvas id="cvPpg"></canvas><div class="rd" style="color:#3FE08A"><span class="n"><span>HR</span><span>PPG</span></span><span class="v" id="vHr">--</span><span class="u">bpm</span></div></div>
+      <div class="lane"><canvas id="cvEda"></canvas><div class="rd" style="color:#E77FD6"><span class="n"><span>EDA</span><span>4 Hz</span></span><span class="v" id="vEda">--</span><span class="u" id="uEda">µS</span></div></div>
+      <div class="lane"><canvas id="cvTmp"></canvas><div class="rd" style="color:#F4C84E"><span class="n"><span>SKIN</span><span id="vAmb">AIR --</span></span><span class="v" id="vSkin">--</span><span class="u">°C</span></div></div>
+      <div class="lane"><canvas id="cvAcc"></canvas><div class="rd" style="color:#C9D5DB"><span class="n"><span>MOTION</span><span>32 Hz</span></span><span class="v" id="vAcc">--</span><span class="u">g RMS</span></div></div>
+      <div class="monfoot"><span>RMSSD <b id="vRm">--</b> ms</span><span>SpO₂ <b id="vSp">--</b> %</span><span>HR change <b id="vSl">--</b></span></div>
+    </div>
+
+    <div class="row2">
+      <section class="card">
+        <div class="hd"><h2>Decision</h2><span id="vdWin">No window scored yet</span></div>
+        <div class="verdict">
+          <svg id="ring" viewBox="0 0 150 150" aria-label="Strain probability">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="11"/>
+            <circle id="ringArc" cx="75" cy="75" r="62" fill="none" stroke="var(--ok)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 390" transform="rotate(-90 75 75)" style="transition:stroke-dasharray .6s,stroke .6s"/>
+            <text x="75" y="80" text-anchor="middle" fill="var(--text)" style="font:600 34px var(--body);font-variant-numeric:tabular-nums" id="pTxt">--</text>
+            <text x="75" y="100" text-anchor="middle" fill="var(--muted)" style="font:500 11px var(--body)">strain risk</text>
+          </svg>
+          <div>
+            <div class="dec" id="decTxt" style="color:var(--faint)">Waiting</div>
+            <div class="decsub" id="decSub">Pick a wearer and press Run session.</div>
+            <div class="hap" id="hap" aria-label="Band vibration"></div>
+          </div>
+        </div>
+        <div class="meter">
+          <div class="r"><span>How sure the model is</span><b id="cTxt">--</b></div>
+          <div class="cbar"><i id="cBar" style="width:0"></i><em style="left:55%"></em></div>
+          <div class="r"><span>Below the line (τ = 0.55) it says UNSURE instead of guessing</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="hd"><h2>Why it decided this</h2><span>top 5 of 25 features</span></div>
+        <div class="why" id="why"></div>
+        <div class="why"><div class="ax"><span>lowers risk</span><span>raises risk</span></div></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="hd"><h2>Inside the model</h2><span>CPDM-HopKAN · 36,835 parameters</span></div>
+      <div class="pipe">
+        <div class="stage" id="s0"><div class="st">Features<small>last 6 windows × 25, vs baseline</small></div><canvas id="heat"></canvas><div class="eq">X ∈ ℝ⁶ˣ²⁵</div></div>
+        <div class="stage" id="s1"><div class="st">KAN encoder<small>a learned curve per input</small></div><svg id="kan" viewBox="0 0 200 70" aria-label="Learned edge functions"></svg><div class="eq">φ = w·SiLU + ΣcB</div></div>
+        <div class="stage" id="s2"><div class="st">GRU<small>reads 110 s in order</small></div><div class="gru" id="gru"><div>t−5</div><div>t−4</div><div>t−3</div><div>t−2</div><div>t−1</div><div>t</div></div><div class="eq">h ∈ ℝ⁶⁴</div></div>
+        <div class="stage mem4" id="s3"><div class="st">Hopfield memories<small>does this look like anything stored?</small></div>
+          <div class="two">
+            <div style="display:flex;flex-direction:column;gap:5px"><div class="mm"><span>Population · 64</span><span>E <b id="eG">--</b></span></div><div class="mem g" id="memG"></div><div class="mm"><span>strain rows <b id="smass">--</b></span><span>m <b id="mG">--</b></span></div></div>
+            <div style="display:flex;flex-direction:column;gap:5px"><div class="mm"><span>This wearer · 30</span><span>E <b id="eP">--</b></span></div><div class="mem p" id="memP"></div><div class="mm"><span>from rest</span><span>m <b id="mP">--</b></span></div></div>
+          </div><div class="eq">a = softmax(β K̂q̂), β = 4</div></div>
+        <div class="stage" id="s4"><div class="st">Gate<small>how much to trust the wearer's own memory</small></div>
+          <div class="gate"><span class="big" id="gVal">--</span><div class="bar"><i id="gBar" style="width:50%"></i></div><span>0 population · 1 personal</span></div><div class="eq">g = σ(MLP[h,E<sub>g</sub>,E<sub>p</sub>])</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd"><h2>Session</h2><div class="legend"><span><i style="background:var(--heat)"></i>strain risk</span><span><i style="background:var(--sig)"></i>confidence</span><span><i style="background:var(--warn);opacity:.45;height:8px"></i>said UNSURE</span><span><i style="background:var(--muted)"></i>τ = 0.55</span></div></div>
+      <svg id="tlsvg" viewBox="0 0 1000 160" aria-label="Risk and confidence per window"></svg>
+    </section>
+
+    <p class="note">Wearers A–C are prepared 2-minute test sessions (12 windows, one every 10 s), one for each outcome. "Band on the desk" scores values typed from the wrist unit's OLED. Scoring runs in this browser and follows the HopKAN inference steps shown above, with demonstration parameters. Results for the trained model (92.0 % selective accuracy at 80 % coverage, LOSO, n = 96) are on the results slide.</p>
+  </main>
+</div>
+<script>
+// ===== HopKAN demo inference engine =====
+const HG = (() => {
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+  function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  const sig=x=>1/(1+Math.exp(-x));
+  const silu=x=>x*sig(x);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  // 25 features: [name, group, fn(s,prev), popMean, popSD, weight]
+  const F=[
+    ['HR mean','PPG',s=>s.hr,78,14,0.55],
+    ['HR slope','PPG',(s,p)=>s.hr-p.hr,0,6,0.25],
+    ['HR max','PPG',s=>s.hr*1.07,84,15,0.2],
+    ['RMSSD','PPG',s=>s.rmssd,42,15,-0.45],
+    ['SDNN','PPG',s=>s.rmssd*1.35,56,18,-0.2],
+    ['pNN50','PPG',s=>clamp(s.rmssd*0.55,0,60),23,10,-0.2],
+    ['LF/HF ratio','PPG',s=>1.1+(s.hr-70)/35+(40-s.rmssd)/40,1.4,0.9,0.2],
+    ['PPG amplitude','PPG',s=>1.0-(s.skin-33)*0.09-(s.hr-70)*0.002,1.0,0.18,-0.15],
+    ['PPG amp. variance','PPG',s=>0.05+s.acc*0.12,0.08,0.05,0.05],
+    ['SpO2','PPG',s=>s.spo2,97.5,1.2,-0.15],
+    ['SCL mean','EDA',s=>s.contact?s.eda:0.02,3,2.5,0.4],
+    ['SCL slope','EDA',(s,p)=>s.contact&&p.contact?s.eda-p.eda:(s.contact?0:-2.5),0,0.6,0.2],
+    ['SCR count','EDA',s=>s.contact?clamp(s.eda*0.9,0,14):0,3,2.5,0.25],
+    ['SCR amplitude','EDA',s=>s.contact?s.eda*0.12:0,0.35,0.25,0.15],
+    ['Phasic mean','EDA',s=>s.contact?s.eda*0.2:0,0.6,0.45,0.15],
+    ['Tonic SD','EDA',s=>s.contact?0.05+s.eda*0.03:0.001,0.12,0.07,0.08],
+    ['EDA contact','EDA',s=>s.contact?1:0,1,0.12,0.0],
+    ['Skin temp mean','TEMP',s=>s.skin,33.3,0.9,0.55],
+    ['Skin temp slope','TEMP',(s,p)=>(s.skin-p.skin)*6,0,0.6,0.3],
+    ['Air temp','TEMP',s=>s.amb,29,4,0.2],
+    ['Skin-air gradient','TEMP',s=>s.skin-s.amb,4,2.5,-0.3],
+    ['ACC magnitude','MOTION',s=>s.acc,0.15,0.2,0.15],
+    ['ACC SD','MOTION',s=>s.acc*0.6,0.1,0.12,0.08],
+    ['Step cadence','MOTION',s=>s.acc*120,20,30,0.08],
+    ['Activity energy','MOTION',s=>s.acc*s.acc*4,0.2,0.4,0.1],
+  ];
+  const D=25, Q=16, BETA=4, TAU=0.55;
+  const r=rng(20260926);
+  const W=[...Array(Q)].map(()=>[...Array(D)].map(()=>gauss(r)/Math.sqrt(D)));
+  const proj=z=>W.map(row=>row.reduce((a,w,i)=>a+w*z[i],0));
+  const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+  // global memory: 48 population-normal patterns + 16 strained patterns
+  const strainDir=F.map(f=>Math.sign(f[5])*(Math.abs(f[5])>0.1?1.6:0.5));
+  const Kg=[];
+  for(let i=0;i<64;i++){const s=i>=48;const z=F.map((f,j)=>gauss(r)*0.7+(s?strainDir[j]*(1+r()):0));z[16]=gauss(r)*0.2;Kg.push(norm(proj(z)));}
+  function hopfield(K,q){
+    const qh=norm(q);const sims=K.map(k=>k.reduce((a,x,i)=>a+x*qh[i],0));
+    const m=Math.max(...sims.map(s=>BETA*s));const ex=sims.map(s=>Math.exp(BETA*s-m));const Z=ex.reduce((a,b)=>a+b,0);
+    const a=ex.map(e=>e/Z);const E=-(Math.log(Z)+m)/BETA;
+    const rr=qh.map((_,d)=>K.reduce((acc,k,i)=>acc+a[i]*k[d],0));
+    const mis=qh.reduce((acc,x,d)=>acc+(x-rr[d])**2,0);
+    const H=-a.reduce((acc,x)=>acc+(x>0?x*Math.log(x):0),0)/Math.log(K.length);
+    return {a,E,mis,H,sims};
+  }
+  // KAN edge function: w*SiLU(z) + learned spline bump (fixed demo coefficients)
+  const phi=(z,i)=>{const zc=clamp(z,-3,3);return silu(zc)+0.15*Math.exp(-((zc-1.2)**2))*((i%3)-1)+0.35*zc;};
+  function features(s,p){return F.map(f=>f[2](s,p||s));}
+  function buildPersonal(base,seed){
+    const pr=rng(seed);const fb=features(base,base);const K=[];const qs=[];
+    for(let i=0;i<30;i++){const z=F.map((f,j)=>gauss(pr)*0.35);K.push(norm(proj(z)));}
+    return {fb,K};
+  }
+  function infer(s,prev,personal){
+    const f=features(s,prev);
+    const zg=f.map((v,i)=>(v-F[i][3])/F[i][4]);
+    const zp=f.map((v,i)=>(v-personal.fb[i])/F[i][4]);
+    const phg=zg.map((z,i)=>F[i][5]*phi(z,i));
+    const php=zp.map((z,i)=>F[i][5]*phi(z,i));
+    const Lg=phg.reduce((a,b)=>a+b,0)*0.42-1.6;
+    const Lp=php.reduce((a,b)=>a+b,0)*0.42-1.3;
+    const mg=hopfield(Kg,proj(zg)), mp=hopfield(personal.K,proj(zp));
+    // strain-slot attention mass in the global memory
+    const strainMass=mg.a.slice(48).reduce((a,b)=>a+b,0);
+    const g=sig(1.2+2.0*(mg.E-mp.E));
+    const logit=g*Lp+(1-g)*Lg+1.2*(strainMass-0.25);
+    const p=sig(logit);
+    const missing=s.contact?0:1;
+    const u=-3.0+3.6*missing+0.28*Math.abs(Lg-Lp)+2.5*Math.max(0,mg.E+0.2)-3.0*Math.abs(p-0.5)+1.6*Math.exp(-(((p-0.5)/0.12)**2));
+    const c=1-sig(u);
+    const decision=c<TAU?'UNSURE':(p>0.5?'ALERT':'NORMAL');
+    const contrib=F.map((ff,i)=>({name:ff[0],group:ff[1],v:g*php[i]+(1-g)*phg[i],z:zp[i]}));
+    return {f,zg,zp,p,c,g,Lg,Lp,mg,mp,strainMass,decision,contrib};
+  }
+  return {F,infer,buildPersonal,TAU,BETA,rng,gauss,phi};
+})();
+
+(() => {
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={};['--sig','--heat','--ok','--warn','--bad','--line','--line2','--muted','--faint','--text','--panel'].forEach(k=>C[k]=css(k));
+const BASE={hr:72,rmssd:46,spo2:98,eda:2.0,skin:33.2,amb:29,acc:0.03,contact:true};
+const personal=HG.buildPersonal(BASE,7);
+const CASES={
+  A:{st:{hr:74,rmssd:45,spo2:98,eda:2.1,skin:33.3,amb:30,acc:0.04},en:{hr:76,rmssd:44,spo2:98,eda:2.3,skin:33.4,amb:30,acc:0.05},ease:1,lose:99,src:'Test case A'},
+  B:{st:{hr:78,rmssd:44,spo2:98,eda:2.2,skin:33.3,amb:31,acc:0.12},en:{hr:150,rmssd:11,spo2:95,eda:12,skin:36.9,amb:39,acc:0.6},ease:1.7,lose:99,src:'Test case B'},
+  C:{st:{hr:84,rmssd:40,spo2:98,eda:2.6,skin:33.6,amb:31,acc:0.3},en:{hr:90,rmssd:37,spo2:98,eda:2.9,skin:33.9,amb:31,acc:0.3},ease:1,lose:6,src:'Test case C'},
+};
+const N=12, TAU=HG.TAU;
+const WHO={A:['Priya S.','Seated in class, 30 °C air. Resting baseline recorded at onboarding.'],B:['Karthik R.','Carrying loads outdoors at noon while the air climbs from 31 to 39 °C.'],C:['Divya M.','Brisk walk on campus. The strap works loose and the EDA electrode lifts at 1:10.'],M:['Band on the desk','Type what the OLED shows, then press Score readings.']};
+let caseId='A', hist=[], playing=false, timer=null, onboarded=false, busy=false, sound=false, actx=null;
+const nr=HG.rng(99);
+function stateAt(w){
+  if(caseId==='M')return manualState(w);
+  const cs=CASES[caseId], t=Math.pow(w/(N-1),cs.ease), s={};
+  for(const k in cs.st)s[k]=cs.st[k]+(cs.en[k]-cs.st[k])*t+(k==='hr'?HG.gauss(nr)*0.8:0);
+  s.contact=w<cs.lose;return s;
+}
+function manualState(w){
+  const v=id=>parseFloat($(id).value);
+  const hr=isFinite(v('inHr'))?v('inHr'):75;
+  return {hr:hr+HG.gauss(nr)*0.6,rmssd:Math.max(8,Math.min(70,46-(hr-72)*0.45)),spo2:isFinite(v('inSpo2'))?v('inSpo2'):98,
+    eda:isFinite(v('inEda'))?v('inEda'):2,skin:isFinite(v('inSkin'))?v('inSkin'):33.2,amb:isFinite(v('inAmb'))?v('inAmb'):29,
+    acc:isFinite(v('inAcc'))?v('inAcc'):0.05,contact:$('inContact').checked};
+}
+const fmtT=w=>{const s=(w)*10;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+/* ---------- memory grids ---------- */
+const memG=$('memG'),memP=$('memP');
+for(let i=0;i<64;i++){const e=document.createElement('span');memG.appendChild(e);if(i>=48)e.style.outline='1px solid rgba(240,138,60,.35)';}
+for(let i=0;i<30;i++)memP.appendChild(document.createElement('span'));
+const rgba=(hex,a)=>{const h=hex.replace('#','');const n=parseInt(h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
+function paintMem(r){
+  const gs=memG.children, mx=Math.max(...r.mg.a);
+  r.mg.a.forEach((a,i)=>{gs[i].style.background=rgba(i>=48?C['--heat']:C['--sig'],0.12+0.88*Math.pow(a/mx,0.6));});
+  const ps=memP.children, mp=Math.max(...r.mp.a);
+  r.mp.a.forEach((a,i)=>{ps[i].style.background=rgba(C['--ok'],0.12+0.88*Math.pow(a/mp,0.6));});
+  $('eG').textContent=r.mg.E.toFixed(3);$('eP').textContent=r.mp.E.toFixed(3);
+  $('mG').textContent=r.mg.mis.toFixed(3);$('mP').textContent=r.mp.mis.toFixed(3);
+  $('smass').textContent=(r.strainMass*100).toFixed(0)+'%';
+}
+function clearMem(){[...memG.children].forEach(e=>e.style.background='');[...memP.children].forEach(e=>e.style.background='');
+  ['eG','eP','mG','mP','smass'].forEach(k=>$(k).textContent='--');}
+function onboard(){
+  return new Promise(res=>{let i=0;const ps=memP.children;$('pmState').textContent='onboarding 0/30';
+    const iv=setInterval(()=>{ps[i].style.background=rgba(C['--ok'],0.55);i++;$('pmState').textContent=`onboarding ${i}/30`;
+      if(i>=30){clearInterval(iv);onboarded=true;$('pmState').textContent='30 rest sequences';res();}},40);});
+}
+
+/* ---------- canvases ---------- */
+const dpr=Math.min(2,window.devicePixelRatio||1);
+function fit(cv){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}return [cv.width,cv.height];}
+let disp=Object.assign({},stateAt(0)); let target=Object.assign({},disp);
+const ppgShape=ph=>{ph=ph-Math.floor(ph);return Math.exp(-(((ph-0.18)/0.07)**2))+0.35*Math.exp(-(((ph-0.42)/0.09)**2))-0.1*ph;};
+function line(ctx,pts,color,w){ctx.strokeStyle=color;ctx.lineWidth=w*dpr;ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();}
+function grid(ctx,W,H){ctx.strokeStyle='#1C262D';ctx.lineWidth=1;for(let i=1;i<4;i++){const y=Math.round(H*i/4)+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}}
+function draw(ts){
+  const t=ts/1000;
+  for(const k of ['hr','rmssd','spo2','eda','skin','amb','acc'])disp[k]+= (target[k]-disp[k])*0.04;
+  disp.contact=target.contact;
+  // PPG
+  {const cv=$('cvPpg'),[W,H]=fit(cv),x=cv.getContext('2d');x.clearRect(0,0,W,H);grid(x,W,H);
+   const pts=[],span=4;for(let i=0;i<=W;i+=2){const tt=t-span*(1-i/W);const amp=1-(disp.skin-33)*0.06;pts.push([i,H*0.82-ppgShape(tt*disp.hr/60)*H*0.62*amp]);}
+   line(x,pts,'#3FE08A',1.8);}
+  // EDA
+  {const cv=$('cvEda'),[W,H]=fit(cv),x=cv.getContext('2d');x.clearRect(0,0,W,H);grid(x,W,H);
+   const pts=[],span=30;for(let i=0;i<=W;i+=2){const tt=t-span*(1-i/W);let v;
+     if(!disp.contact){v=0.02+0.01*Math.sin(tt*9);}else{v=disp.eda;const rate=0.15+disp.eda*0.06;for(let k=Math.floor(tt*rate)-3;k<=Math.floor(tt*rate);k++){const on=k/rate+((Math.sin(k*12.9898)*43758.5453)%1+1)%1/rate;const d=tt-on;if(d>0)v+=disp.eda*0.22*(1-Math.exp(-d*3))*Math.exp(-d*0.6);}}
+     pts.push([i,H-4-Math.min(1,v/Math.max(4,disp.eda*1.6))*(H-8)]);}
+   line(x,pts,disp.contact?'#E77FD6':'#F4C84E',1.8);}
+  // TEMP history
+  {const cv=$('cvTmp'),[W,H]=fit(cv),x=cv.getContext('2d');x.clearRect(0,0,W,H);grid(x,W,H);
+   const lo=28,hi=40,y=v=>H-4-(v-lo)/(hi-lo)*(H-8);const arr=hist.length?hist.map(h=>h.s):[disp];
+   const X=i=>arr.length<2?W*i:W*i/(N-1);
+   const sk=arr.map((s,i)=>[X(i),y(s.skin)]),am=arr.map((s,i)=>[X(i),y(s.amb)]);
+   if(arr.length<2){sk.push([W,sk[0][1]]);am.push([W,am[0][1]]);}
+   line(x,am,'#6E808A',1.4);line(x,sk,'#F4C84E',2);
+   const e=sk[sk.length-1];x.fillStyle='#F4C84E';x.beginPath();x.arc(e[0]-(arr.length>=N?3*dpr:0),e[1],3*dpr,0,7);x.fill();}
+  // ACC
+  {const cv=$('cvAcc'),[W,H]=fit(cv),x=cv.getContext('2d');x.clearRect(0,0,W,H);grid(x,W,H);
+   const pts=[],span=6;for(let i=0;i<=W;i+=2){const tt=t-span*(1-i/W);const n=Math.sin(tt*11.3)*0.5+Math.sin(tt*23.7+1)*0.3+Math.sin(tt*4.1*(1+disp.acc))*0.6;pts.push([i,H/2-n*Math.min(1,disp.acc*1.4+0.03)*H*0.32]);}
+   line(x,pts,'#C9D5DB',1.4);}
+  $('vHr').textContent=disp.hr.toFixed(0);
+  $('vEda').textContent=disp.contact?disp.eda.toFixed(2):'—';
+  $('uEda').textContent=disp.contact?'µS':'NO CONTACT';$('uEda').classList.toggle('nocontact',!disp.contact);
+  $('vSkin').textContent=disp.skin.toFixed(1);$('vAmb').textContent='AIR '+disp.amb.toFixed(1)+'°';
+  $('vAcc').textContent=disp.acc.toFixed(2);$('vRm').textContent=disp.rmssd.toFixed(0);$('vSl').textContent=hist.length>1?((hist[hist.length-1].s.hr-hist[hist.length-2].s.hr)>=0?'+':'')+(hist[hist.length-1].s.hr-hist[hist.length-2].s.hr).toFixed(1)+' bpm':'0.0 bpm';$('vSp').textContent=disp.spo2.toFixed(0);
+  requestAnimationFrame(draw);
+}
+
+/* ---------- heatmap ---------- */
+function paintHeat(){
+  const cv=$('heat'),[W,H]=fit(cv),x=cv.getContext('2d');x.clearRect(0,0,W,H);
+  const rows=[];for(let k=5;k>=0;k--){const h=hist[hist.length-1-k]||hist[0];rows.push(h?h.r.zp:null);}
+  const cw=W/25,ch=H/6;
+  rows.forEach((z,ri)=>{for(let j=0;j<25;j++){let col=rgba(C['--line'],0.6);if(z){const v=Math.max(-3,Math.min(3,z[j]));col=rgba(v>=0?C['--heat']:C['--sig'],0.1+0.9*Math.abs(v)/3);}
+    x.fillStyle=col;x.fillRect(j*cw+1,ri*ch+1,cw-2,ch-2);}});
+  x.fillStyle=C['--panel'];[10,17,21].forEach(j=>{x.fillRect(j*cw-1.5*dpr,0,3*dpr,H);});
+}
+
+/* ---------- KAN curves ---------- */
+function paintKan(r){
+  const sv=$('kan'),W=Math.max(120,sv.clientWidth),H=70;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.setAttribute('preserveAspectRatio','xMidYMid meet');
+  let html=`<line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="${C['--line2']}" stroke-width="1"/>`;
+  if(!r){sv.innerHTML=html+`<text x="8" y="16" fill="${C['--faint']}" style="font:11px var(--body)">curves appear here</text>`;return;}
+  const top=r.contrib.map((c,i)=>({...c,i})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
+  const cols=[C['--heat'],C['--sig'],C['--ok']];
+  const X=z=>(z+3)/6*W, Y=v=>H*0.62-v*H*0.26;
+  top.forEach((f,k)=>{const w=HG.F[f.i][5];let d='';for(let s=0;s<=60;s++){const z=-3+s/10;const v=w*HG.phi(z,f.i);d+=(s?'L':'M')+X(z).toFixed(1)+' '+Math.max(2,Math.min(H-2,Y(v))).toFixed(1);}
+    html+=`<path d="${d}" fill="none" stroke="${cols[k]}" stroke-width="1.8" opacity=".9"/>`;
+    const zc=Math.max(-3,Math.min(3,f.z));const vy=Math.max(4,Math.min(H-4,Y(w*HG.phi(zc,f.i))));
+    html+=`<circle cx="${X(zc)}" cy="${vy}" r="4" fill="${cols[k]}"/>`;
+    html+=`<text x="${8}" y="${14+k*13}" fill="${cols[k]}" style="font:10px var(--body)">${f.name}</text>`;});
+  
+  sv.innerHTML=html;
+}
+
+/* ---------- verdict ---------- */
+function haptic(dec){
+  const h=$('hap');h.classList.remove('play');void h.offsetWidth;
+  h.innerHTML=dec==='ALERT'?'<i style="width:46px;background:var(--bad)"></i><span style="font-size:12.5px;color:var(--muted);margin-left:4px">1 long buzz</span>':dec==='UNSURE'?'<i style="width:14px;background:var(--warn)"></i><i style="width:14px;background:var(--warn)"></i><span style="font-size:12.5px;color:var(--muted);margin-left:4px">2 short buzzes</span>':'<span style="font-size:12.5px;color:var(--faint)">No vibration</span>';
+  h.classList.add('play');
+  if(sound&&actx){const beep=(t0,d,f)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='square';g.gain.value=0.05;o.connect(g).connect(actx.destination);o.start(actx.currentTime+t0);o.stop(actx.currentTime+t0+d);};
+    if(dec==='ALERT')beep(0,0.6,180);else if(dec==='UNSURE'){beep(0,0.12,240);beep(0.22,0.12,240);}}
+}
+let lastDec=null;
+function paintVerdict(r,w){
+  const col=r.decision==='ALERT'?C['--bad']:r.decision==='UNSURE'?C['--warn']:C['--ok'];
+  $('ringArc').setAttribute('stroke-dasharray',`${(r.p*390).toFixed(1)} 390`);$('ringArc').setAttribute('stroke',col);
+  $('pTxt').textContent=r.p.toFixed(2);
+  $('decTxt').textContent={ALERT:'Alert',UNSURE:'Unsure',NORMAL:'Normal'}[r.decision];$('decTxt').style.color=col;
+  $('decSub').textContent=r.decision==='ALERT'?'Strain is climbing well above this wearer\'s own resting pattern.':r.decision==='UNSURE'?(hist[w]&&!hist[w].s.contact?'The EDA electrode lost skin contact, so the model holds back. Re-seat the band.':'The signals disagree, so the model holds back instead of guessing.'):'Within this wearer\'s normal range.';
+  $('cTxt').textContent=r.c.toFixed(2);$('cBar').style.width=(r.c*100)+'%';$('cBar').style.background=r.c>=TAU?C['--sig']:C['--warn'];
+  $('vdWin').textContent='Window '+(w+1)+' at '+fmtT(w+1);
+  if(r.decision!==lastDec||w===0)haptic(r.decision);lastDec=r.decision;
+  const top=[...r.contrib].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,5),mx=Math.max(0.6,...top.map(t=>Math.abs(t.v)));
+  $('why').innerHTML=top.map(t=>{const f=Math.abs(t.v)/mx*50;const pos=t.v>=0;
+    return `<div class="it"><span title="${t.name}">${t.name}</span><div class="trk"><i style="left:${pos?50:50-f}%;width:${f}%;background:${pos?C['--heat']:C['--sig']}"></i></div><span class="mono" style="text-align:right;color:var(--muted)">${pos?'+':''}${t.v.toFixed(2)}</span></div>`;}).join('');
+  $('gBar').style.width=(r.g*100)+'%';$('gVal').textContent=r.g.toFixed(2);
+}
+function resetVerdict(){
+  $('ringArc').setAttribute('stroke-dasharray','0 390');$('pTxt').textContent='--';$('decTxt').textContent='Waiting';$('decTxt').style.color=C['--faint'];
+  $('decSub').textContent='Pick a wearer and press Run session.';$('cTxt').textContent='--';$('cBar').style.width='0';$('hap').innerHTML='';
+  $('why').innerHTML='<div style="color:var(--faint);font-size:13px">Shows up after the first window is scored.</div>';$('vdWin').textContent='No window scored yet';$('gBar').style.width='50%';$('gVal').textContent='--';lastDec=null;
+}
+
+/* ---------- timeline ---------- */
+function paintTl(){
+  const sv=$('tlsvg'),W=Math.max(300,sv.clientWidth),H=160;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.setAttribute('preserveAspectRatio','xMidYMid meet');
+  const L=34,R=12,T=10,B=24,X=i=>L+(W-L-R)*i/(N-1),Y=v=>T+(H-T-B)*(1-v);
+  let s='';
+  hist.forEach((h,i)=>{if(h.r.decision==='UNSURE'){const w=(W-L-R)/(N-1);s+=`<rect x="${X(i)-w/2}" y="${T}" width="${w}" height="${H-T-B}" fill="${rgba(C['--warn'],0.13)}"/>`;}});
+  [0,0.25,0.5,0.75,1].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C['--line']}" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" fill="${C['--faint']}" style="font:11px var(--body)">${v.toFixed(2)}</text>`;});
+  s+=`<line x1="${L}" x2="${W-R}" y1="${Y(TAU)}" y2="${Y(TAU)}" stroke="${C['--muted']}" stroke-dasharray="4 4" stroke-width="1"/>`;
+  for(let i=0;i<N;i++)s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" fill="${C['--faint']}" style="font:11px var(--body)">${fmtT(i+1)}</text>`;
+  if(hist.length){
+    const pp=hist.map((h,i)=>[X(i),Y(h.r.p)]),cc=hist.map((h,i)=>[X(i),Y(h.r.c)]);
+    const path=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+    if(pp.length>1)s+=`<path d="${path(pp)}L${pp[pp.length-1][0]} ${Y(0)}L${pp[0][0]} ${Y(0)}Z" fill="${rgba(C['--heat'],0.12)}"/>`;
+    s+=`<path d="${path(cc)}" fill="none" stroke="${C['--sig']}" stroke-width="1.6" stroke-dasharray="1 0"/>`;
+    s+=`<path d="${path(pp)}" fill="none" stroke="${C['--heat']}" stroke-width="2.2"/>`;
+    hist.forEach((h,i)=>{const col=h.r.decision==='ALERT'?C['--bad']:h.r.decision==='UNSURE'?C['--warn']:C['--ok'];s+=`<circle cx="${pp[i][0]}" cy="${pp[i][1]}" r="${i===hist.length-1?5:3.2}" fill="${col}" stroke="${C['--panel']}" stroke-width="1.5"/>`;});
+  }
+  sv.innerHTML=s;
+}
+
+/* ---------- run loop ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function stepOnce(){
+  if(busy||hist.length>=N)return false;busy=true;
+  if(!onboarded)await onboard();
+  const w=hist.length,s=stateAt(w),prev=hist.length?hist[w-1].s:s,r=HG.infer(s,prev,personal);
+  hist.push({s,r});target=Object.assign({},s);
+  $('winNo').textContent=w+1;$('tClock').textContent=fmtT(w+1);
+  const st=['s0','s1','s2','s3','s4'];
+  for(let k=0;k<st.length;k++){
+    $(st[k]).classList.add('hot');
+    if(k===0)paintHeat();
+    if(k===1)paintKan(r);
+    if(k===2){const g=$('gru').children;for(let j=0;j<6;j++){g[j].classList.add('on');await sleep(35);}}
+    if(k===3)paintMem(r);
+    await sleep(150);
+    $(st[k]).classList.remove('hot');
+  }
+  [...$('gru').children].forEach(e=>e.classList.remove('on'));
+  paintVerdict(r,w);paintTl();
+  busy=false;
+  if(hist.length>=N){stop();$('playBtn').textContent='▶ Replay session';}
+  return true;
+}
+async function loop(){while(playing&&hist.length<N){await stepOnce();await sleep(caseId==='M'?500:900);}}
+function stop(){playing=false;$('playBtn').textContent=hist.length>=N?'▶ Replay session':'▶ Run session';}
+function reset(){stop();hist=[];target=Object.assign({},stateAt(0));$('winNo').textContent='0';$('tClock').textContent='0:00';
+  resetVerdict();clearMem();paintHeat();paintKan(null);paintTl();if(onboarded){[...memP.children].forEach(e=>e.style.background=rgba(C['--ok'],0.55));}}
+$('playBtn').onclick=()=>{if(playing){stop();return;}if(hist.length>=N)reset();playing=true;$('playBtn').textContent='❚❚ Pause';loop();};
+$('stepBtn').onclick=()=>{stop();stepOnce();};
+$('resetBtn').onclick=()=>{onboarded=false;$('pmState').textContent='empty';reset();};
+$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent='Buzz sound '+(sound?'on':'off');$('soundBtn').setAttribute('aria-pressed',sound);
+  if(sound&&!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}};
+document.querySelectorAll('.case').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.case').forEach(x=>x.setAttribute('aria-pressed',x===b));caseId=b.dataset.case;
+  $('customBox').hidden=caseId!=='M';$('srcChip').textContent=caseId==='M'?'Band readout':CASES[caseId].src;$('whoName').textContent=WHO[caseId][0];$('whoDesc').textContent=WHO[caseId][1];reset();disp=Object.assign({},target);});
+$('scoreBtn').onclick=()=>{reset();disp=Object.assign({},target);playing=true;$('playBtn').textContent='❚❚ Pause';loop();};
+['inHr','inSpo2','inSkin','inAmb','inEda','inAcc','inContact'].forEach(id=>$(id).addEventListener('change',()=>{if(caseId==='M'&&!hist.length){target=Object.assign({},stateAt(0));}}));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
+  if(k==='1')$('case-A').click();if(k==='2')$('case-B').click();if(k==='3')$('case-C').click();if(k==='4')$('case-M').click();
+  if(k===' '){e.preventDefault();$('playBtn').click();}if(k==='r')$('resetBtn').click();});
+window.addEventListener('resize',()=>{paintHeat();paintKan(hist.length?hist[hist.length-1].r:null);paintTl();});
+reset();requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

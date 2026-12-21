@@ -1,0 +1,6 @@
+variant,PR_AUC_mean,PR_AUC_std,ROC_AUC_mean,ROC_AUC_std,lead_min_mean,lead_min_std
+HopKAN (stored memory),0.3599,0.2594,0.8911,0.1324,18.1500,0.3536
+HopKAN (learned slots),0.4521,0.3281,0.9357,0.0550,20.8083,2.9485
+KAN + centroid,0.1071,0.0538,0.6868,0.1759,17.3250,0.5775
+MLP + stored memory,0.1786,0.1930,0.5609,0.4008,22.6333,2.4277
+MLP + centroid,0.0489,0.0150,0.3596,0.2151,,

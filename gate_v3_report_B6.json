@@ -1,0 +1,35 @@
+{
+  "gate_A": {
+    "passed": true,
+    "worst_abs_diff": 0.0,
+    "tol": 1e-09,
+    "n_folds": 2
+  },
+  "gate_B": {
+    "passed": true,
+    "per_row": {
+      "B6_full": {
+        "has_personal_mem": true,
+        "d_pzero": 0.0,
+        "d_pshuf": 0.0,
+        "passed": true
+      }
+    }
+  },
+  "gate_C": {
+    "passed": true,
+    "no_fixed_point": true,
+    "reproducible": true,
+    "bijective": true
+  },
+  "all_passed": true,
+  "config": {
+    "rows": [
+      "B6_full"
+    ],
+    "subjects": 2,
+    "epochs": 1,
+    "seed": 0,
+    "pythonhashseed": "0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "merged_from": [
+    "zenodo_v3_out_s1",
+    "zenodo_v3_out_s2",
+    "zenodo_v3_out_s3",
+    "zenodo_v3_out_s4"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_models": 9,
+  "n_subjects": 24,
+  "n_fold_rows": 864
+}

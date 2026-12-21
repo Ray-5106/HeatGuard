@@ -1,0 +1,15 @@
+item,function,part,qty,est_unit_usd,i2c_addr,arduino_library,notes
+1,MCU + BLE/WiFi,ESP32-S3 DevKitC-1 (N16R8),1,12,,esp32 board package,vector ops for later on-device NN; plain ESP32 works for v1
+2,PPG / HR / HRV,MAX30102 breakout (SparkFun/generic),1,7,0x57,SparkFun MAX3010x,IR+red PPG; shield from ambient light
+3,Skin temperature,MAX30205 breakout,1,6,0x48,none (direct register read),body-temp accurate; strap A0-A2 for address
+4,Ambient temp + humidity,SHT31-D breakout (Adafruit),1,14,0x44,Adafruit SHT31,environmental context
+5,Motion,MPU-6050 breakout (GY-521),1,4,0x68,Adafruit MPU6050 + Adafruit Unified Sensor,3-axis accel + gyro; motion/quality gate
+6,EDA / GSR,Grove GSR v1.2 (or DIY AgCl + op-amp),1,10,,none (ADC),2 dry electrodes; analog to GPIO4 (ADC1)
+7,Battery,3.7V LiPo 500-1000 mAh,1,8,,,log runtime for battery claim
+8,Charger,TP4056 USB-C charge module,1,2,,,LiPo charging + protection
+9,Boost/LDO,3.3V boost or LDO regulator,1,3,,,steady 3V3 to sensors from LiPo
+10,Haptic,coin vibration motor + 2N2222 + 1N4148 + 1k,1,3,,,alert/abstain UX; flyback diode across motor
+11,Display (optional),0.96in OLED SSD1306 I2C,1,5,0x3C,Adafruit SSD1306 + GFX,on-wrist alert/abstain readout
+12,Passives,4.7k resistors (I2C pull-ups) x2 + jumper wires + breadboard/protoboard,1,6,,,one pull-up pair for whole bus
+13,Electrodes,Ag/AgCl snap electrodes or dry finger straps,1,6,,,isolated low-current skin contact only
+,TOTAL (approx),,,86,,,excludes shipping; substitute equivalents freely

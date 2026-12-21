@@ -1,0 +1,3 @@
+method,deletion_auc_lower_is_better,insertion_auc_higher_is_better,n_danger_windows,random_orders_per_window
+gradient_x_input,0.5329786305358443,0.9743635062779028,12,40
+random,0.8833661991196511,0.8783138381236764,12,40
